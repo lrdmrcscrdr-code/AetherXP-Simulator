@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Model seasonal XP, progression curves, and kit rewards for the AetherXP Minecraft SMP.">
+<meta name="theme-color" content="#0e1019">
+<link rel="icon" type="image/png" href="asmplogo.png">
+<title>AetherXP Balancing Simulator</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e1019;
+  --panel: #161925;
+  --inset: #11131e;
+  --line: #2a2d40;
+  --text: #f3f2fa;
+  --muted: #a6a9bf;
+  --purple: #aa91ff;
+  --green: #63e2b3;
+  --blue: #7ea3ff;
+  --radius: 14px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 1rem; }
+button, input, select, textarea { font: inherit; }
+button, summary, input[type="range"] { cursor: pointer; }
+a { color: inherit; }
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 42px; padding: .53rem .9rem; color: var(--text); background: #1c1e2e;
+  border: 1px solid #34364c; border-radius: 8px; text-decoration: none;
+  font-weight: 650; font-size: .875rem; text-align: center;
+}
+button:hover, .btn:hover { background: #2b2740; border-color: #7462a2; }
+button[aria-pressed="true"], .primary { background: #31254e; border-color: #7c62bb; color: #e4d8ff; }
+.primary.solid { background: #b098ff; color: #171126; border-color: #b098ff; }
+.primary.solid:hover { background: #c6b3ff; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid #c2aaff; outline-offset: 3px; }
+.shell { width: min(1240px, calc(100% - 6rem)); margin-inline: auto; }
+.top { border-bottom: 1px solid #242638; background: #10121c; }
+.top-inner { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 780; font-size: 1.13rem; letter-spacing: -.025em; white-space: nowrap; }
+.logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #2d2249; border: 1px solid #48376a; }
+.logo img { display: block; width: 30px; height: auto; }
+.top nav { display: flex; align-items: center; gap: 1.65rem; }
+.top nav a { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 640; white-space: nowrap; }
+.top nav a:hover, .top nav a[aria-current="location"] { color: #cbbaff; }
+.top-action { white-space: nowrap; }
+main { padding: 30px 0 56px; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 272px; display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center;
+  border: 1px solid #393052; border-radius: 17px;
+  background: radial-gradient(ellipse at 80% 40%, #322257 0%, #201831 48%, #191727 80%);
+}
+.hero canvas { position: absolute; inset: 0 0 0 auto; width: 54%; height: 100%; z-index: -1; }
+.hero-content { padding: 33px 36px; max-width: 660px; }
+.hero-logo { display: block; justify-self: center; width: min(86%, 18rem); height: auto; }
+.eyebrow, .badge { display: inline-flex; align-items: center; gap: .45rem; font-size: .75rem; font-weight: 750; letter-spacing: .08em; }
+.eyebrow { color: #cbb6ff; }
+.eyebrow::before { content: ""; display: block; width: 7px; height: 7px; background: #ac8bff; transform: rotate(45deg); }
+h1, h2, h3, h4, p { margin: 0; }
+h1 { margin: .52rem 0 .65rem; font-size: clamp(2.3rem, 4.35vw, 3.65rem); line-height: 1.035; letter-spacing: -.06em; }
+h1 span { color: #bfa8ff; }
+.hero p, .section-head p { color: var(--muted); line-height: 1.57; }
+.hero p { max-width: 475px; }
+.hero .btn { margin-top: 1.2rem; }
+.section { margin-top: 36px; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 15px; }
+.section-head h2 { font-size: clamp(1.45rem, 3.5vw, 1.83rem); letter-spacing: -.042em; line-height: 1.12; }
+.section-head p { margin-top: .38rem; font-size: .925rem; }
+.badge { color: #c9b8fc; background: #29223c; border: 1px solid #43375d; border-radius: 6px; padding: .35rem .55rem; white-space: nowrap; letter-spacing: .035em; }
+.layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.calculator { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: stretch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 19px; min-width: 0; }
+.panel h3 { font-size: 1.03rem; letter-spacing: -.012em; }
+.panel-head { display: flex; justify-content: space-between; align-items: start; gap: .8rem; margin-bottom: 14px; }
+.icon-title { display: inline-flex; align-items: center; gap: .57rem; }
+.glyph { display: inline-grid; place-items: center; color: var(--purple); background: #29213d; border-radius: 6px; width: 27px; height: 27px; font-size: .92rem; flex: 0 0 auto; }
+.muted, .hint { color: var(--muted); }
+.hint { line-height: 1.48; font-size: .825rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: .45rem 0 1rem; }
+.presets button { padding-inline: .57rem; min-height: 36px; font-size: .82rem; }
+.activity-fields { display: grid; gap: 12px; }
+.slider-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: 3px; }
+label, .field-label { color: #ddddec; font-size: .875rem; font-weight: 620; }
+.input-group { display: flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--muted); font-size: .82rem; }
+input:not([type="range"]):not([type="checkbox"]), select, textarea {
+  color: var(--text); width: 100%; min-height: 38px; background: var(--inset); border: 1px solid #36384c; border-radius: 7px; padding: .42rem .58rem;
+}
+.input-group input[type="number"] { width: 4.8rem; min-height: 31px; padding: .26rem .36rem; }
+input[type="range"] { appearance: none; width: 100%; height: 6px; margin: 8px 0; border-radius: 20px; background: linear-gradient(90deg, #a38af8 var(--fill, 0%), #303147 var(--fill, 0%)); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; background: #c3adff; border-radius: 50%; border: 1px solid #e2d5ff; }
+input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; background: #c3adff; border-radius: 50%; border: 1px solid #e2d5ff; }
+.scale { display: flex; justify-content: space-between; margin-top: 1px; font-size: .75rem; color: var(--muted); }
+.inline-note { margin-top: 12px; }
+details > summary { color: #ded8f4; font-weight: 680; font-size: .9rem; }
+.advanced { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 11px; }
+.advanced .fields { margin: 13px 0 8px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.field { display: grid; gap: .32rem; align-content: start; }
+.wide { grid-column: 1 / -1; }
+.total-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 17px; }
+.stat { padding: .76rem .65rem; background: var(--inset); border: 1px solid #2a2c40; border-radius: 9px; min-width: 0; }
+.stat strong { display: block; margin-top: .2rem; font-size: clamp(1rem, 2.35vw, 1.65rem); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.stat small, .stat-label { color: var(--muted); font-size: .76rem; }
+.stat.accent { background: #251d39; border-color: #493568; }
+.stat.accent strong { color: #cbafff; }
+.cap-row { margin-bottom: 13px; }
+.cap-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .6rem; font-size: .86rem; margin-bottom: .4rem; }
+.cap-label span { color: var(--muted); text-align: right; }
+.track { background: #292c3e; height: 7px; border-radius: 20px; overflow: hidden; }
+.track span { display: block; height: 100%; background: var(--bar, var(--purple)); border-radius: inherit; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-block: 11px; border-block: 1px solid var(--line); }
+.mini-stats strong { display: block; font-size: .93rem; margin-top: .2rem; overflow-wrap: anywhere; }
+.breakdown-title { margin: 13px 0 8px; font-size: .86rem; }
+.source-bar { display: flex; margin-bottom: 8px; height: 7px; }
+.source-bar span { border-radius: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: .35rem .85rem; color: var(--muted); font-size: .78rem; }
+.legend span { display: inline-flex; align-items: center; gap: .36rem; }
+.dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 2px; background: var(--dot, var(--purple)); }
+.switches { display: flex; flex-wrap: wrap; gap: 5px; }
+.switches button { min-height: 35px; padding: .35rem .62rem; }
+.chart { display: grid; gap: 11px; margin-top: 15px; }
+.chart-row { display: grid; grid-template-columns: 147px minmax(0, 1fr) minmax(7.5rem, auto); gap: .38rem .8rem; align-items: center; }
+.chart-row .chart-title { font-size: .875rem; }
+.bars { display: grid; gap: 3px; }
+.bars .track { height: 8px; }
+.chart-value { font-size: .78rem; text-align: right; color: #ddd9eb; }
+.chart-value div + div { color: var(--muted); }
+.chart-foot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 13px; }
+.level-line { width: 100%; height: 235px; display: block; }
+.level-settings { display: grid; gap: 14px; }
+.table-wrap { max-width: 100%; overflow: auto; margin-top: .8rem; }
+.thresholds { max-height: 340px; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; text-align: left; }
+caption { text-align: left; padding: .15rem 0 .55rem; color: var(--muted); }
+th, td { padding: .58rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { color: #dad3eb; background: var(--panel); position: sticky; top: 0; }
+.data-small th:not(:first-child), .data-small td:not(:first-child) { text-align: right; }
+.level-data { margin-top: 16px; }
+.rank-grid { display: grid; gap: 8px; }
+.rank-card { padding: 12px 15px; }
+.rank-card summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .65rem .8rem; list-style: none; }
+.rank-card summary::-webkit-details-marker { display: none; }
+.rank-card summary::after { content: "+"; color: var(--muted); font-size: 1.25rem; }
+.rank-card[open] summary::after { content: "−"; }
+.rank-card[open] summary { margin-bottom: 13px; }
+.rank-emblem { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: color-mix(in srgb, var(--rank) 16%, var(--inset)); color: var(--rank); }
+.rank-emblem i { width: 22px; height: 22px; background: currentColor; clip-path: polygon(72% 3%, 97% 3%, 97% 28%, 47% 77%, 57% 87%, 49% 95%, 32% 79%, 15% 96%, 4% 85%, 21% 68%, 5% 52%, 13% 44%, 23% 54%); }
+.rank-emblem.block i { clip-path: polygon(50% 0, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%); }
+.rank-emblem.star i { clip-path: polygon(50% 0, 65% 36%, 100% 50%, 65% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
+.rank-name { display: block; color: var(--rank, var(--text)); font-size: .97rem; margin-bottom: .14rem; }
+.rank-sub { color: var(--muted); font-weight: 450; font-size: .8rem; }
+.rank-meta { display: grid; text-align: right; gap: .2rem; font-size: .86rem; }
+.rank-meta small { color: var(--muted); font-size: .75rem; }
+.rank-inner { padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 15px; }
+.rank-inner h4 { font-size: .92rem; margin-bottom: .45rem; }
+#rank-grid .hint, .rank-table small { overflow-wrap: anywhere; }
+.rank-table { min-width: 475px; }
+.rank-table small { display: block; margin-top: .35rem; color: var(--muted); line-height: 1.4; }
+.items { display: grid; gap: 6px; margin: 6px 0; }
+.item-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(55px, 5rem) auto; gap: 6px; align-items: end; }
+.item-row button { min-height: 38px; }
+.rank-legend { margin: 0 0 13px; }
+.permanent { margin-top: 12px; display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.permanent .badge { margin-left: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.status { margin-top: .65rem; min-height: 1.2em; }
+.status:empty { display: none; }
+dialog { border: 1px solid #514267; border-radius: var(--radius); width: min(560px, calc(100% - 2rem)); background: var(--panel); color: var(--text); }
+dialog::backdrop { background: #090911ba; }
+dialog textarea { min-height: 130px; margin: .8rem 0; resize: vertical; }
+.footer { border-top: 1px solid var(--line); padding: 22px 0 25px; }
+.footer .shell { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; align-items: center; }
+.footer a { color: #cbbaff; font-size: .85rem; }
+[hidden] { display: none !important; }
+@media (max-width: 980px) {
+  .shell { width: calc(100% - 3rem); }
+  .top nav { gap: .85rem; }
+  .hero canvas { width: 47%; opacity: .78; }
+}
+@media (max-width: 740px) {
+  .shell { width: calc(100% - 2rem); }
+  .layout, .rank-inner { grid-template-columns: minmax(0, 1fr); }
+  .top-inner { flex-wrap: wrap; gap: .55rem; padding-block: 9px 11px; }
+  .top nav { order: 3; width: 100%; justify-content: space-between; gap: .4rem; }
+  .top nav a { font-size: .8rem; min-height: 27px; display: inline-flex; align-items: end; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero canvas { inset: auto 0 0; width: 100%; height: 54%; opacity: .55; }
+  .hero-content { padding: 25px 19px 0; }
+  .hero-logo { width: clamp(9rem, 45vw, 12rem); margin: 4px 0 15px; }
+  .hero p { max-width: 370px; }
+  main { padding-top: 18px; }
+  .section { margin-top: 28px; }
+  .section-head { align-items: start; flex-wrap: wrap; gap: .5rem; }
+  .panel { padding: 14px; }
+}
+@media (max-width: 460px) {
+  .comparison-head { flex-direction: column; }
+  .chart-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .chart-row .bars { grid-row: 2; grid-column: 1 / -1; }
+  .chart-value { grid-row: 1; grid-column: 2; }
+  .total-grid { gap: 5px; }
+  .stat { padding: .55rem .34rem; }
+  .stat-label { font-size: .72rem; }
+  .rank-card summary { gap: .4rem; }
+  .rank-meta { font-size: .76rem; }
+  .permanent .badge { margin-left: 0; }
+}
+</style>
+</head>
+<body id="top">
+<header class="top">
+  <div class="shell top-inner">
+    <a class="brand" href="#top"><span class="logo"><img src="asmplogo.png" alt="" width="30" height="30"></span>AetherXP</a>
+    <nav aria-label="Dashboard">
+      <a href="#activity" aria-current="location">Activity</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#leveling">Leveling</a>
+      <a href="#ranks">Ranks &amp; kits</a>
+    </nav>
+    <a class="btn top-action" href="#settings">Save &amp; share</a>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="page-title">
+    <canvas id="hero-art" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <div class="eyebrow">MINECRAFT SMP STAFF TOOL</div>
+      <h1 id="page-title">AetherXP<br><span>Balancing Simulator</span></h1>
+      <p>Try a player preset or enter a daily routine, then see how XP, seasonal levels, and kit rewards change as you tune the settings.</p>
+      <a class="btn primary solid" href="#activity">Simulate player activity</a>
+    </div>
+    <img class="hero-logo" src="asmplogo.png" alt="AetherMC logo" width="1024" height="1024">
+  </section>
+
+  <section class="section" id="activity" aria-labelledby="activity-title">
+    <div class="section-head">
+      <div><h2 id="activity-title">Player activity</h2><p>Set a daily routine and project it across the season.</p></div>
+      <div class="switches" id="season-options" aria-label="Season shortcuts">
+        <button type="button" data-days="21">21 days</button><button type="button" data-days="28">28 days</button>
+      </div>
+    </div>
+    <div class="layout calculator">
+      <div class="panel">
+        <div class="panel-head"><h3 class="icon-title"><span class="glyph" aria-hidden="true">☷</span>Activity settings</h3></div>
+        <div class="field-label">Player presets</div>
+        <div class="presets" id="presets" aria-label="Player presets"></div>
+        <div class="activity-fields" id="activity-fields"></div>
+        <p class="hint inline-note" id="activity-note"></p>
+        <details class="advanced">
+          <summary>Advanced XP settings</summary>
+          <div class="fields" id="xp-settings"></div>
+          <p class="hint">The proposed Discord range is 15–25 XP per eligible message. Projections use the editable average.</p>
+        </details>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3 class="icon-title"><span class="glyph" aria-hidden="true">◈</span>XP projection</h3><span class="badge" id="season-badge"></span></div>
+        <div class="total-grid">
+          <div class="stat"><span class="stat-label">Combined daily XP</span><strong id="daily-xp"></strong></div>
+          <div class="stat accent"><span class="stat-label">Seasonal XP</span><strong id="season-xp"></strong></div>
+          <div class="stat"><span class="stat-label">Final level</span><strong id="final-level"></strong><small id="final-level-max"></small></div>
+        </div>
+        <div class="cap-row">
+          <div class="cap-label"><strong id="mc-label">Daily Minecraft XP</strong><span id="mc-xp"></span></div>
+          <div id="mc-track" class="track" role="progressbar" aria-labelledby="mc-label" aria-valuemin="0" aria-valuemax="100"><span style="--bar:var(--green)"></span></div>
+        </div>
+        <div class="cap-row">
+          <div class="cap-label"><strong id="discord-label">Daily Discord XP</strong><span id="discord-xp"></span></div>
+          <div id="discord-track" class="track" role="progressbar" aria-labelledby="discord-label" aria-valuemin="0" aria-valuemax="100"><span style="--bar:var(--blue)"></span></div>
+        </div>
+        <div class="mini-stats">
+          <div><span class="stat-label">Total active time</span><strong id="active-total"></strong></div>
+          <div><span class="stat-label">Total AFK time</span><strong id="afk-total"></strong></div>
+          <div><span class="stat-label">Time to max level</span><strong id="max-time"></strong></div>
+        </div>
+        <h4 class="breakdown-title">Daily XP by source</h4>
+        <div class="track source-bar" id="source-bar" aria-hidden="true"></div>
+        <div class="legend" id="source-legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="comparison" aria-labelledby="comparison-title">
+    <div class="section-head"><div><h2 id="comparison-title">Player comparison</h2><p>Compare all five presets using the current XP settings and level curve.</p></div></div>
+    <div class="panel">
+      <div class="panel-head comparison-head">
+        <h3 class="icon-title"><span class="glyph" aria-hidden="true">▥</span>Projected XP &amp; levels</h3>
+        <div class="switches" id="comparison-options" aria-label="Comparison mode">
+          <button type="button" data-mode="current">Current season</button>
+          <button type="button" data-mode="both">21 vs 28 days</button>
+        </div>
+      </div>
+      <div class="legend" id="chart-legend"></div>
+      <div class="chart" id="preset-chart"></div>
+      <p class="hint chart-foot" id="chart-foot"></p>
+    </div>
+  </section>
+
+  <section class="section" id="leveling" aria-labelledby="leveling-title">
+    <div class="section-head">
+      <div><h2 id="leveling-title">Leveling formula</h2><p>Set the XP budget and choose how it’s distributed across levels.</p></div>
+      <span class="badge">Experimental proposal</span>
+    </div>
+    <div class="layout">
+      <div class="panel level-settings">
+        <h3 class="icon-title"><span class="glyph" aria-hidden="true">⌁</span>Curve settings</h3>
+        <div class="fields" id="level-settings"></div>
+        <p class="hint" id="curve-note"></p>
+        <div class="field">
+          <label for="target-level">Level to reach</label>
+          <input id="target-level" type="number" min="1" step="1" data-key="targetLevel">
+        </div>
+        <p class="hint" id="selected-target"></p>
+        <div class="table-wrap" tabindex="0" aria-label="Time to selected level by preset">
+          <table class="data-small">
+            <thead><tr><th scope="col">Player preset</th><th scope="col">Final level</th><th scope="col">Time to target</th></tr></thead>
+            <tbody id="target-times"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3 class="icon-title" id="level-chart-title"><span class="glyph" aria-hidden="true">╱</span>Cumulative XP by level</h3></div>
+        <canvas id="level-chart" class="level-line" role="img" aria-labelledby="level-chart-title" aria-describedby="curve-summary"></canvas>
+        <p class="hint" id="curve-summary"></p>
+        <details class="advanced level-data">
+          <summary>View XP for every level</summary>
+          <div class="table-wrap thresholds" aria-label="XP requirements by level" tabindex="0">
+            <table class="data-small">
+              <thead><tr><th scope="col">Level</th><th scope="col">XP for level</th><th scope="col">Cumulative XP</th></tr></thead>
+              <tbody id="level-table"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ranks" aria-labelledby="ranks-title">
+    <div class="section-head">
+      <div><h2 id="ranks-title">Ranks &amp; kits</h2><p>Open a rank to adjust its requirements, kit rewards, and cooldown.</p></div>
+      <span class="badge">Experimental proposals</span>
+    </div>
+    <p class="hint rank-legend">Estimates spread daily XP evenly across each day. The first kit claim is immediate, older kits stay claimable, and a claim exactly at season close counts. The estimates assume every available claim is made.</p>
+    <div class="rank-grid" id="rank-grid"></div>
+    <div class="panel permanent">
+      <span class="rank-emblem star" style="--rank:#d3a8ff" aria-hidden="true"><i></i></span>
+      <div><h3>Transcendent</h3><p class="hint" id="permanent-description"></p></div>
+      <span class="badge">Permanent recognition</span>
+    </div>
+  </section>
+
+  <section class="section" id="settings" aria-labelledby="settings-title">
+    <div class="section-head"><div><h2 id="settings-title">Save &amp; share</h2><p>Keep a local draft or share a snapshot with other staff.</p></div></div>
+    <div class="panel">
+      <div class="actions">
+        <button type="button" class="primary" id="save">Save locally</button>
+        <button type="button" id="export">Export JSON</button>
+        <button type="button" id="import">Import JSON</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="copy">Copy Discord summary</button>
+        <button type="button" id="share">Copy share URL</button>
+        <button type="button" id="reset">Reset to defaults</button>
+      </div>
+      <p class="hint inline-note" id="settings-note"></p>
+      <p class="hint status" role="status" id="status"></p>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="shell"><span class="hint">AetherXP Balancing Simulator · Minecraft SMP staff</span><a href="#top">Back to top</a></div>
+</footer>
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <h3 id="copy-title">Copy text</h3>
+  <p class="hint">Use your browser’s copy command to take the selected text.</p>
+  <textarea id="copy-text" aria-label="Text to copy" readonly></textarea>
+  <form method="dialog"><button>Done</button></form>
+</dialog>
+<script>
+'use strict';
+
+const PRESETS = [
+  { name: 'Casual', active: 1, afk: 0, messages: 5 },
+  { name: 'Regular', active: 2, afk: 2, messages: 10 },
+  { name: 'Dedicated', active: 4, afk: 8, messages: 15 },
+  { name: 'Hardcore', active: 8, afk: 16, messages: 25 },
+  { name: 'Maximum XP farmer', active: 8, afk: 16, messages: 50 }
+];
+const RANKS = [
+  { name: 'Wooden Sword', color: '#d6a473', level: 5, reward: 'Basic early SMP necessities — Food / Logs' },
+  { name: 'Stone Sword', color: '#b9bfce', level: 15, reward: 'Villager Breeding / Trading Items' },
+  { name: 'Iron Sword', color: '#dce3ef', level: 30, reward: 'Potion Brewing Materials' },
+  { name: 'Gold Sword', color: '#f5ca69', level: 45, reward: 'Potion Brewing Materials — Stage 2' },
+  { name: 'Diamond Sword', color: '#70e3dd', level: 60, reward: 'Maxed DSMP Kit' },
+  { name: 'Netherite Sword', color: '#c0a8dc', level: 80, reward: 'Maxed SMP Kit' },
+  { name: 'Command Block', color: '#ffad85', level: 95, reward: 'Something special, such as a custom item' }
+];
+const CURVES = {
+  linear: { name: 'Linear', note: 'Every level costs the same amount of XP. Difficulty applies to the progressive and exponential curves.' },
+  progressive: { name: 'Progressive', note: 'Later levels cost progressively more XP. Higher difficulty shifts more of the budget toward the final levels.' },
+  exponential: { name: 'Exponential', note: 'Each level costs a fixed multiple of the previous one. Higher difficulty increases that multiplier.' }
+};
+const SOURCES = [['Active Minecraft', 'var(--green)', 'active'], ['AFK zone', 'var(--purple)', 'afk'], ['Discord', 'var(--blue)', 'discord']];
+const RULES = {
+  days: [7, 35, 1], active: [0, 24, 0.25], afk: [0, 24, 0.25], messages: [0, 86400, 1],
+  activeRate: [0, 1000000, .01], afkRate: [0, 1000000, .01], discordAverage: [0, 1000000, .01],
+  minecraftCap: [0, 100000000, .01], discordCap: [0, 100000000, .01], discordCooldown: [0, 86400, 1],
+  maxLevel: [1, 500, 1], xpTarget: [1, 1000000000, 1], difficulty: [1, 10, 1], targetLevel: [1, 500, 1]
+};
+const KIT_RULES = { level: [1, 500, 1], cooldown: [.25, 8760, .25], quantity: [1, 1000000, 1] };
+const MAX_ITEMS = 20;
+const STORAGE_KEY = 'aetherxp-balancing-v1';
+const EPSILON = 1e-8;
+const DEFAULTS = {
+  version: 1, days: 28, active: 2, afk: 2, messages: 10, activeRate: 100, afkRate: 25,
+  discordAverage: 20, minecraftCap: 1000, discordCap: 1000, discordCooldown: 60, maxLevel: 100,
+  xpTarget: 50000, difficulty: 4, targetLevel: 50, curve: 'progressive', comparison: 'both',
+  ranks: RANKS.map(rank => ({ level: rank.level, cooldown: 24, reward: rank.reward, items: [] }))
+};
+
+function constrain(value, [min, max, step]) {
+  const bounded = Math.min(max, Math.max(min, value));
+  return Math.round(bounded / step) / (1 / step);
+}
+
+function dailyXP(profile, settings) {
+  const active = profile.active * settings.activeRate;
+  const afk = profile.afk * settings.afkRate;
+  const minecraft = Math.min(settings.minecraftCap, active + afk);
+  const scale = active + afk ? minecraft / (active + afk) : 0;
+  const discord = Math.min(settings.discordCap, profile.messages * settings.discordAverage);
+  return { active: active * scale, afk: afk * scale, minecraft, discord, total: minecraft + discord };
+}
+
+function levelThresholds(settings) {
+  const { maxLevel, xpTarget, difficulty, curve } = settings;
+  const thresholds = [0];
+  let sum = 0;
+  for (let index = 0; index < maxLevel; index++) {
+    const progress = index / Math.max(1, maxLevel - 1);
+    let weight = 1;
+    if (curve === 'progressive') weight += 9 * progress ** (1 + difficulty / 2);
+    if (curve === 'exponential') weight = Math.exp(difficulty * .8 * progress);
+    sum += weight;
+    thresholds.push(sum);
+  }
+  return thresholds.map((value, index) => index === maxLevel ? xpTarget : value / sum * xpTarget);
+}
+
+function levelAt(xp, thresholds) {
+  let low = 0;
+  let high = thresholds.length - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (thresholds[middle] <= xp + EPSILON) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
+function kitProjection(xpRequired, daily, seasonDays, cooldownHours) {
+  const elapsed = daily ? xpRequired / daily : Infinity;
+  if (elapsed > seasonDays + EPSILON) return { elapsed, claims: 0, remaining: 0 };
+  const remaining = Math.max(0, seasonDays - elapsed);
+  return { elapsed, claims: 1 + Math.floor(remaining * 24 / cooldownHours + EPSILON), remaining };
+}
+
+function readSettings(raw) {
+  const validNumber = (value, rule) => typeof value === 'number' && Number.isFinite(value) && constrain(value, rule) === value;
+  const validText = (value, limit) => typeof value === 'string' && value.length <= limit;
+  if (raw?.version !== 1 || !Object.hasOwn(CURVES, raw.curve) || !['current', 'both'].includes(raw.comparison)) {
+    throw new Error('Choose a version 1 JSON export from this simulator.');
+  }
+  const clean = { version: 1 };
+  for (const [key, rule] of Object.entries(RULES)) {
+    if (!validNumber(raw[key], rule)) throw new Error('A numeric setting is missing or outside its supported range.');
+    clean[key] = raw[key];
+  }
+  if (clean.active + clean.afk > 24 || clean.targetLevel > clean.maxLevel) {
+    throw new Error('Check the combined playtime and the selected target level.');
+  }
+  if (!Array.isArray(raw.ranks) || raw.ranks.length !== RANKS.length) throw new Error('The seasonal rank list is incomplete.');
+  clean.ranks = raw.ranks.map(rank => {
+    if (!validNumber(rank?.level, KIT_RULES.level) || !validNumber(rank.cooldown, KIT_RULES.cooldown) ||
+        !validText(rank.reward, 500) || !Array.isArray(rank.items) || rank.items.length > MAX_ITEMS) {
+      throw new Error('A seasonal rank has invalid requirements or rewards.');
+    }
+    const items = rank.items.map(item => {
+      if (!validText(item?.name, 80) || !validNumber(item.quantity, KIT_RULES.quantity)) {
+        throw new Error('A kit item has an invalid name or quantity.');
+      }
+      return { name: item.name, quantity: item.quantity };
+    });
+    return { level: rank.level, cooldown: rank.cooldown, reward: rank.reward, items };
+  });
+  return { ...clean, curve: raw.curve, comparison: raw.comparison };
+}
+
+const byId = id => document.getElementById(id);
+const setText = (id, value) => { byId(id).textContent = value; };
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const numbers = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const detailedXP = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
+const shortNumbers = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+const fmt = value => numbers.format(value);
+const xp = value => fmt(value) + ' XP';
+const hours = value => fmt(value) + ' h';
+const elapsedDays = value => {
+  if (!Number.isFinite(value)) return 'Unreachable';
+  if (value > 0 && value < .01) return '<0.01 days';
+  return fmt(value) + (value === 1 ? ' day' : ' days');
+};
+let state = structuredClone(DEFAULTS);
+let thresholds = levelThresholds(state);
+
+const rangeAttributes = ([min, max, step]) => `min="${min}" max="${max}" step="${step}"`;
+const field = (key, label, extra = '') => `<label class="field" for="${key}">${label}
+  <input id="${key}" type="number" inputmode="decimal" data-key="${key}" ${rangeAttributes(RULES[key])} ${extra}></label>`;
+const slider = (key, label, unit, minLabel, maxLabel) => `<div>
+  <div class="slider-head"><label for="${key}-range">${label}</label>
+    <div class="input-group"><input id="${key}" aria-label="${label} value" type="number" inputmode="decimal" data-key="${key}" ${rangeAttributes(RULES[key])}>${unit ? `<span aria-hidden="true">${unit}</span>` : ''}</div></div>
+  <input id="${key}-range" type="range" data-key="${key}" ${rangeAttributes(RULES[key])}>
+  <div class="scale" aria-hidden="true"><span>${minLabel}</span><span id="${key}-scale-max">${maxLabel}</span></div>
+</div>`;
+
+function buildControls() {
+  byId('presets').innerHTML = PRESETS.map(({ name }, index) =>
+    `<button type="button" data-preset="${index}">${name}</button>`).join('');
+  byId('activity-fields').innerHTML = [
+    slider('days', 'Season duration', 'days', '7 days', '35 days'),
+    slider('active', 'Daily active playtime', 'hrs', '0 h', '24 h'),
+    slider('afk', 'Daily AFK-zone playtime', 'hrs', '0 h', '24 h'),
+    slider('messages', 'Eligible Discord messages', '', '0', '100')
+  ].join('');
+  byId('xp-settings').innerHTML = [
+    field('activeRate', 'Active XP per hour'), field('afkRate', 'AFK XP per hour'),
+    field('minecraftCap', 'Daily Minecraft XP cap'), field('discordCap', 'Daily Discord XP cap'),
+    field('discordAverage', 'Average XP per message'), field('discordCooldown', 'Message cooldown (sec)')
+  ].join('');
+  byId('level-settings').innerHTML = [
+    field('maxLevel', 'Maximum seasonal level'), field('xpTarget', 'XP to reach max level'),
+    `<label class="field" for="curve">Leveling curve<select id="curve" data-key="curve">${Object.entries(CURVES).map(([value, curve]) =>
+      `<option value="${value}">${curve.name}</option>`).join('')}</select></label>`,
+    field('difficulty', 'Difficulty (1–10)')
+  ].join('');
+}
+
+function buildRanks() {
+  byId('rank-grid').innerHTML = RANKS.map((rank, index) => `
+    <details class="panel rank-card" data-rank="${index}" style="--rank:${rank.color}">
+      <summary>
+        <span class="rank-emblem ${index === 6 ? 'block' : ''}" aria-hidden="true"><i></i></span>
+        <span><strong class="rank-name">${rank.name}</strong><span class="rank-sub">${rank.reward}</span></span>
+        <span class="rank-meta" id="rank-meta-${index}"></span>
+      </summary>
+      <div class="rank-inner">
+        <div>
+          <h4>Requirements &amp; kit</h4>
+          <div class="fields">
+            <label class="field">Unlock level<input type="number" inputmode="numeric" data-rank-key="level" ${rangeAttributes(KIT_RULES.level)}></label>
+            <label class="field">Cooldown (hours)<input type="number" inputmode="decimal" data-rank-key="cooldown" ${rangeAttributes(KIT_RULES.cooldown)}></label>
+            <label class="field wide">Reward description<input type="text" maxlength="500" data-rank-key="reward"></label>
+          </div>
+          <div class="items" id="rank-items-${index}"></div>
+          <button type="button" data-add-item>Add item</button>
+        </div>
+        <div>
+          <h4>${rank.name} projections</h4>
+          <p class="hint" id="rank-current-${index}"></p>
+          <div class="table-wrap" tabindex="0" aria-label="${rank.name} projections by preset">
+            <table class="rank-table">
+              <thead><tr><th scope="col">Player preset</th><th scope="col">Unlock</th><th scope="col">Days left</th><th scope="col">Claims</th><th scope="col">Total kit items</th></tr></thead>
+              <tbody id="rank-results-${index}"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </details>`).join('');
+}
+
+function syncRankItems(index) {
+  const rank = state.ranks[index];
+  const group = byId('rank-items-' + index);
+  group.innerHTML = rank.items.map((item, itemIndex) => `
+    <div class="item-row" data-item="${itemIndex}">
+      <label class="field">Item ${itemIndex + 1}<input type="text" maxlength="80" data-rank-key="name" value="${escapeHTML(item.name)}"></label>
+      <label class="field">Quantity<input type="number" inputmode="numeric" data-rank-key="quantity" ${rangeAttributes(KIT_RULES.quantity)} value="${item.quantity}"></label>
+      <button type="button" data-remove-item aria-label="Remove item ${itemIndex + 1}">Remove</button>
+    </div>`).join('') || '<p class="hint">No items configured — add items to propose kit rewards.</p>';
+  group.nextElementSibling.disabled = rank.items.length >= MAX_ITEMS;
+}
+
+function syncControls(except) {
+  const messageMax = Math.max(100, Math.ceil(state.messages / 100) * 100);
+  byId('messages-range').max = messageMax;
+  setText('messages-scale-max', fmt(messageMax));
+  byId('target-level').max = state.maxLevel;
+  byId('difficulty').disabled = state.curve === 'linear';
+  for (const input of document.querySelectorAll('[data-key]')) {
+    if (input !== except) input.value = state[input.dataset.key];
+    if (input.type === 'range') {
+      input.style.setProperty('--fill', (state[input.dataset.key] - input.min) / (input.max - input.min) * 100 + '%');
+    }
+  }
+  for (const button of byId('presets').children) {
+    const preset = PRESETS[button.dataset.preset];
+    button.setAttribute('aria-pressed', ['active', 'afk', 'messages'].every(key => state[key] === preset[key]));
+  }
+  for (const button of byId('season-options').children) button.setAttribute('aria-pressed', Number(button.dataset.days) === state.days);
+  for (const button of byId('comparison-options').children) button.setAttribute('aria-pressed', button.dataset.mode === state.comparison);
+}
+
+function syncRanks() {
+  for (const details of byId('rank-grid').children) {
+    const index = Number(details.dataset.rank);
+    for (const input of details.querySelectorAll('[data-rank-key]:not([data-item] input)')) {
+      input.value = state.ranks[index][input.dataset.rankKey];
+    }
+    syncRankItems(index);
+  }
+}
+
+function capBar(id, value, cap) {
+  const bar = byId(id + '-track');
+  const percent = cap ? value / cap * 100 : 0;
+  bar.firstElementChild.style.width = percent + '%';
+  bar.setAttribute('aria-valuenow', percent.toFixed(2));
+  bar.setAttribute('aria-valuetext', xp(value) + ' of ' + xp(cap));
+  setText(id + '-xp', fmt(value) + ' / ' + xp(cap));
+}
+
+function renderActivity(daily) {
+  setText('activity-note', `Active and AFK time share 24 hours. Count only Discord messages that meet the ${fmt(state.discordCooldown)}-second cooldown. Changing it leaves your entered count as-is.`);
+  setText('season-badge', state.days + '-day season');
+  setText('daily-xp', fmt(daily.total));
+  setText('season-xp', fmt(daily.total * state.days));
+  setText('final-level', levelAt(daily.total * state.days, thresholds));
+  setText('final-level-max', 'of ' + fmt(state.maxLevel));
+  setText('active-total', hours(state.active * state.days));
+  setText('afk-total', hours(state.afk * state.days));
+  setText('max-time', elapsedDays(daily.total ? state.xpTarget / daily.total : Infinity));
+  capBar('mc', daily.minecraft, state.minecraftCap);
+  capBar('discord', daily.discord, state.discordCap);
+  byId('source-bar').innerHTML = SOURCES.map(([, color, key]) =>
+    `<span style="--bar:${color};width:${daily.total ? daily[key] / daily.total * 100 : 0}%"></span>`).join('');
+  byId('source-legend').innerHTML = SOURCES.map(([label, color, key]) =>
+    `<span><i class="dot" style="--dot:${color}" aria-hidden="true"></i>${label} · ${xp(daily[key])}</span>`).join('');
+}
+
+function renderComparison(profiles) {
+  const spans = state.comparison === 'both' ? [21, 28] : [state.days];
+  const colors = spans.length === 2 ? ['var(--blue)', 'var(--purple)'] : ['var(--purple)'];
+  const max = Math.max(1, ...profiles.map(profile => profile.daily * Math.max(...spans)));
+  byId('chart-legend').innerHTML = spans.map((days, index) =>
+    `<span><i class="dot" style="--dot:${colors[index]}" aria-hidden="true"></i>${days} days</span>`).join('');
+  byId('preset-chart').innerHTML = profiles.map(profile => {
+    const values = spans.map(days => profile.daily * days);
+    return `<div class="chart-row"><strong class="chart-title">${profile.name}</strong>
+      <div class="bars" aria-hidden="true">${values.map((value, index) =>
+        `<div class="track"><span style="--bar:${colors[index]};width:${value / max * 100}%"></span></div>`).join('')}</div>
+      <div class="chart-value">${values.map((value, index) =>
+        `<div aria-label="${spans[index]} days: ${xp(value)}, level ${levelAt(value, thresholds)}">${xp(value)} · Lv ${levelAt(value, thresholds)}</div>`).join('')}</div></div>`;
+  }).join('');
+  setText('chart-foot', 'Bars show earned seasonal XP. Levels stop at ' + fmt(state.maxLevel) + ' under the proposed curve.');
+}
+
+function renderLeveling(daily, profiles) {
+  const required = thresholds[state.targetLevel];
+  const timeToTarget = rate => elapsedDays(rate ? required / rate : Infinity);
+  setText('curve-note', CURVES[state.curve].note);
+  const estimate = daily.total ? 'Your activity reaches it in ' + timeToTarget(daily.total) + '.' : 'This level is unreachable with zero daily XP.';
+  setText('selected-target', `Level ${fmt(state.targetLevel)} requires ${xp(required)}. ${estimate}`);
+  byId('target-times').innerHTML = profiles.map(profile =>
+    `<tr><th scope="row">${profile.name}</th><td>${levelAt(profile.daily * state.days, thresholds)}</td><td>${timeToTarget(profile.daily)}</td></tr>`).join('');
+  byId('level-table').innerHTML = thresholds.slice(1).map((value, index) =>
+    `<tr><th scope="row">${index + 1}</th><td>${detailedXP.format(value - thresholds[index])}</td><td>${detailedXP.format(value)}</td></tr>`).join('');
+  setText('curve-summary', `${CURVES[state.curve].name} curve from level 0 to ${fmt(state.maxLevel)}. The final threshold is ${xp(state.xpTarget)}.`);
+  drawLevels();
+}
+
+function renderRanks(daily, profiles) {
+  state.ranks.forEach((rank, index) => {
+    if (rank.level > state.maxLevel) {
+      byId('rank-meta-' + index).innerHTML = `<strong>Level ${rank.level}</strong><small>Above season max</small>`;
+      setText('rank-current-' + index, 'Raise the season maximum or lower this rank’s requirement to project rewards.');
+      byId('rank-results-' + index).innerHTML = '';
+      return;
+    }
+    const required = thresholds[rank.level];
+    const playout = rate => kitProjection(required, rate, state.days, rank.cooldown);
+    const reach = profiles.filter(profile => playout(profile.daily).claims).length;
+    byId('rank-meta-' + index).innerHTML = `<strong>Level ${rank.level} · ${xp(required)}</strong><small>${reach} of ${profiles.length} presets reach it</small>`;
+    const current = playout(daily.total);
+    const kitTotal = rank.items.reduce((sum, item) => sum + item.quantity, 0);
+    const headline = current.claims
+      ? `Your activity: day ${Math.max(1, Math.ceil(current.elapsed - EPSILON))}, ${elapsedDays(current.remaining)} left, ${fmt(current.claims)} ${current.claims === 1 ? 'claim' : 'claims'} · ${fmt(kitTotal * current.claims)} items total.`
+      : `Your activity: ${daily.total ? 'outside this season (' + elapsedDays(current.elapsed) + ')' : 'unreachable with zero daily XP'}.`;
+    const currentItems = current.claims ? rank.items.map(item => `${fmt(item.quantity * current.claims)}× ${item.name || 'Unnamed item'}`).join(', ') : '';
+    setText('rank-current-' + index, currentItems ? headline + ' ' + currentItems + '.' : headline);
+    byId('rank-results-' + index).innerHTML = profiles.map(profile => {
+      const result = playout(profile.daily);
+      const day = Number.isFinite(result.elapsed) ? 'Day ' + fmt(Math.max(1, Math.ceil(result.elapsed - EPSILON))) : 'Unreachable';
+      const unlock = !result.claims && Number.isFinite(result.elapsed) ? day + '<small>Outside season</small>' : day;
+      const names = rank.items.map(item => `${fmt(item.quantity * result.claims)}× ${escapeHTML(item.name || 'Unnamed item')}`).join(', ');
+      const total = result.claims && rank.items.length
+        ? `${fmt(kitTotal * result.claims)}<small>${names}</small>` : '0';
+      return `<tr><th scope="row">${profile.name}</th>
+        <td>${unlock}</td>
+        <td>${result.claims ? fmt(result.remaining) : '—'}</td><td>${fmt(result.claims)}</td><td>${total}</td></tr>`;
+    }).join('');
+  });
+  setText('permanent-description', `Awarded for naturally reaching seasonal level ${fmt(state.maxLevel)}. The recognition carries over between seasons.`);
+}
+
+function canvasContext(canvas) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return { context, width, height };
+}
+
+function drawLevels() {
+  const { context: ctx, width, height } = canvasContext(byId('level-chart'));
+  if (width < 70) return;
+  const left = 52, top = 12, right = width - 17, bottom = height - 29;
+  ctx.font = '12px system-ui';
+  ctx.strokeStyle = '#303348';
+  ctx.fillStyle = '#a6a9bf';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let tick = 0; tick <= 4; tick++) {
+    const y = bottom - (bottom - top) * tick / 4;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.fillText(shortNumbers.format(state.xpTarget * tick / 4), left - 8, y);
+  }
+  const xFor = level => left + (right - left) * level / state.maxLevel;
+  ctx.textBaseline = 'top';
+  for (const level of new Set([0, Math.floor(state.maxLevel / 4), Math.floor(state.maxLevel / 2), Math.floor(state.maxLevel * .75), state.maxLevel])) {
+    ctx.textAlign = level === state.maxLevel ? 'right' : 'center';
+    ctx.fillText(level, xFor(level), bottom + 7);
+  }
+  const yFor = value => bottom - (bottom - top) * value / state.xpTarget;
+  const trace = () => {
+    ctx.beginPath();
+    ctx.moveTo(left, bottom);
+    thresholds.forEach((value, index) => ctx.lineTo(xFor(index), yFor(value)));
+  };
+  const fade = ctx.createLinearGradient(0, top, 0, bottom);
+  fade.addColorStop(0, '#aa91ff62');
+  fade.addColorStop(1, '#aa91ff0b');
+  trace();
+  ctx.lineTo(right, bottom);
+  ctx.closePath();
+  ctx.fillStyle = fade;
+  ctx.fill();
+  trace();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#ba9fff';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(xFor(state.targetLevel), yFor(thresholds[state.targetLevel]), 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#e5d6ff';
+  ctx.fill();
+}
+
+function drawHero() {
+  const { context: ctx, width, height } = canvasContext(byId('hero-art'));
+  const scale = Math.min(width / 620, height / 265);
+  ctx.save();
+  ctx.translate(width * .58, height * .53);
+  ctx.scale(scale, scale);
+  function shape(points, color) {
+    ctx.beginPath();
+    points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  for (let row = 0; row < 12; row++) {
+    for (let column = 0; column < 22; column++) {
+      const color = (row * 73 + column * 47 + row * column * 7) % 23;
+      if (color > 8) continue;
+      ctx.fillStyle = color < 3 ? '#ae84ff70' : '#9478b838';
+      ctx.fillRect(column * 24 - 320 + color * 2, row * 22 - 127, color % 3 + 1, color % 3 + 1);
+    }
+  }
+  ctx.strokeStyle = '#9a72f249';
+  for (const radius of [99, 120, 147]) {
+    ctx.beginPath();
+    ctx.ellipse(0, 30, radius, radius * .34, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  const glow = ctx.createRadialGradient(0, -17, 5, 0, -17, 110);
+  glow.addColorStop(0, '#a87aff78');
+  glow.addColorStop(1, '#8a54ff00');
+  ctx.fillStyle = glow;
+  ctx.fillRect(-112, -125, 224, 224);
+  for (const [x, y, size] of [[-150, 18, 5], [-67, -87, 6], [52, 64, 5], [139, -54, 5], [29, -101, 7], [-130, 58, 3]]) {
+    shape([[x, y - size], [x + size, y], [x, y + size], [x - size, y]], '#c9aeff');
+  }
+  ctx.restore();
+}
+
+function render(except) {
+  syncControls(except);
+  thresholds = levelThresholds(state);
+  const daily = dailyXP(state, state);
+  const profiles = PRESETS.map(preset => ({ ...preset, daily: dailyXP(preset, state).total }));
+  renderActivity(daily);
+  renderComparison(profiles);
+  renderLeveling(daily, profiles);
+  renderRanks(daily, profiles);
+}
+
+function applySettings(next) {
+  state = next;
+  syncRanks();
+  render();
+}
+
+function editSetting(event) {
+  const input = event.target;
+  const key = input.dataset.key;
+  const rankKey = input.dataset.rankKey;
+  if (!key && !rankKey) return;
+  const committed = event.type === 'change';
+  if (key === 'curve') {
+    state.curve = input.value;
+  } else if (key) {
+    if (Number.isFinite(input.valueAsNumber)) {
+      const rule = key === 'targetLevel' ? [1, state.maxLevel, 1] : RULES[key];
+      state[key] = constrain(input.valueAsNumber, rule);
+      if (key === 'active') state.afk = Math.min(state.afk, 24 - state.active);
+      if (key === 'afk') state.active = Math.min(state.active, 24 - state.afk);
+      if (key === 'maxLevel') state.targetLevel = Math.min(state.targetLevel, state.maxLevel);
+    }
+  } else {
+    const index = Number(input.closest('[data-rank]').dataset.rank);
+    const itemRow = input.closest('[data-item]');
+    const target = itemRow ? state.ranks[index].items[itemRow.dataset.item] : state.ranks[index];
+    if (input.type === 'text') target[rankKey] = input.value;
+    else if (Number.isFinite(input.valueAsNumber)) target[rankKey] = constrain(input.valueAsNumber, KIT_RULES[rankKey]);
+    if (committed) input.value = target[rankKey];
+  }
+  render(committed ? null : input);
+}
+
+function exportJSON() {
+  const file = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'aetherxp-proposal.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function shareURL() {
+  const url = new URL(location.href);
+  const bytes = new TextEncoder().encode(JSON.stringify(state));
+  url.hash = 'settings=' + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return url.href;
+}
+
+function sharedSettings(fragment) {
+  const encoded = fragment.slice('#settings='.length).replace(/-/g, '+').replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+  return readSettings(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+}
+
+function discordSummary() {
+  const lines = [
+    '**AetherXP balancing proposal**',
+    `${state.days}-day season · Level ${state.maxLevel} at ${xp(state.xpTarget)} · ${CURVES[state.curve].name} curve${state.curve === 'linear' ? '' : ' (difficulty ' + state.difficulty + ')'}`,
+    `Minecraft: ${fmt(state.activeRate)} active / ${fmt(state.afkRate)} AFK XP per hour, ${xp(state.minecraftCap)}/day shared cap`,
+    `Discord: ${fmt(state.discordAverage)} XP per eligible message, ${state.discordCooldown}s cooldown, ${xp(state.discordCap)}/day cap`,
+    '',
+    ...PRESETS.map(preset => {
+      const earned = dailyXP(preset, state).total * state.days;
+      return `• ${preset.name}: ${xp(earned)} · Lv ${levelAt(earned, thresholds)}`;
+    }),
+    '',
+    '**Seasonal kits**',
+    ...state.ranks.map((rank, index) => `• ${RANKS[index].name}: Lv ${rank.level} · ${hours(rank.cooldown)} cooldown`),
+    `Transcendent: permanent recognition for naturally reaching Lv ${state.maxLevel}.`
+  ];
+  return lines.join('\n');
+}
+
+function notifyUser(message) {
+  setText('status', message);
+}
+
+async function copyText(text, title, success) {
+  try {
+    await navigator.clipboard.writeText(text);
+    notifyUser(success);
+  } catch {
+    const dialog = byId('copy-dialog');
+    setText('copy-title', title);
+    byId('copy-text').value = text;
+    dialog.showModal();
+    byId('copy-text').select();
+  }
+}
+
+function restoreInitialSettings() {
+  if (location.hash.startsWith('#settings=')) {
+    try {
+      state = sharedSettings(location.hash);
+      notifyUser('Shared settings loaded into this draft.');
+      return;
+    } catch {
+      notifyUser('This share URL could not be read. The local draft or defaults are loaded.');
+    }
+  }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = readSettings(JSON.parse(saved));
+  } catch {
+    if (!byId('status').textContent) notifyUser('Local settings were unavailable. Defaults are loaded.');
+  }
+}
+
+buildControls();
+buildRanks();
+restoreInitialSettings();
+applySettings(state);
+drawHero();
+new ResizeObserver(drawHero).observe(byId('hero-art'));
+new ResizeObserver(drawLevels).observe(byId('level-chart'));
+setText('settings-note', location.protocol === 'file:'
+  ? 'From a local file, export JSON to share with others. A file URL works only where this HTML file is available at the same path.'
+  : 'A share URL contains the current draft. Opening it loads a separate copy for the recipient.');
+
+window.addEventListener('hashchange', () => {
+  if (!location.hash.startsWith('#settings=')) return;
+  try {
+    applySettings(sharedSettings(location.hash));
+    notifyUser('Shared settings loaded into this draft.');
+  } catch {
+    notifyUser('This share URL could not be read. Your current draft is still open.');
+  }
+});
+document.addEventListener('input', editSetting);
+document.addEventListener('change', editSetting);
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.preset !== undefined) {
+    const { active, afk, messages } = PRESETS[button.dataset.preset];
+    Object.assign(state, { active, afk, messages });
+  } else if (button.dataset.days) {
+    state.days = Number(button.dataset.days);
+  } else if (button.dataset.mode) {
+    state.comparison = button.dataset.mode;
+  } else if (button.hasAttribute('data-add-item') || button.hasAttribute('data-remove-item')) {
+    const index = Number(button.closest('[data-rank]').dataset.rank);
+    const items = state.ranks[index].items;
+    const removing = button.hasAttribute('data-remove-item');
+    const position = removing ? Number(button.closest('[data-item]').dataset.item) : items.length;
+    if (removing) items.splice(position, 1);
+    else if (items.length < MAX_ITEMS) items.push({ name: '', quantity: 1 });
+    syncRankItems(index);
+    const group = byId('rank-items-' + index);
+    const row = group.children[Math.min(position, items.length - 1)];
+    (row?.querySelector('input') || group.nextElementSibling).focus();
+  } else {
+    return;
+  }
+  render();
+});
+for (const link of document.querySelectorAll('.top nav a')) {
+  link.addEventListener('click', () => {
+    document.querySelector('.top nav a[aria-current]')?.removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'location');
+  });
+}
+byId('save').addEventListener('click', () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    notifyUser('Draft saved in this browser.');
+  } catch {
+    notifyUser('Browser storage is unavailable. Export JSON to keep this draft.');
+  }
+});
+byId('export').addEventListener('click', () => {
+  exportJSON();
+  notifyUser('JSON export requested.');
+});
+byId('import').addEventListener('click', () => byId('import-file').click());
+byId('import-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  try {
+    if (file.size > 500000) throw new Error('Choose a simulator export smaller than 500 KB.');
+    applySettings(readSettings(JSON.parse(await file.text())));
+    notifyUser('Settings imported into this draft.');
+  } catch (error) {
+    notifyUser('Import failed. ' + (error instanceof SyntaxError ? 'The file must be valid JSON.' : error.message));
+  }
+});
+byId('copy').addEventListener('click', () => copyText(discordSummary(), 'Discord summary', 'Discord summary copied.'));
+byId('share').addEventListener('click', () => {
+  const url = shareURL();
+  if (url.length > 12000) {
+    notifyUser('This draft is too large for a reliably shareable URL. Export JSON to share it.');
+    return;
+  }
+  copyText(url, 'Share URL', 'Share URL copied.');
+});
+byId('reset').addEventListener('click', () => {
+  applySettings(structuredClone(DEFAULTS));
+  notifyUser('Defaults restored to the current draft. Save locally to replace the saved draft.');
+});
+</script>
+</body>
+</html>
